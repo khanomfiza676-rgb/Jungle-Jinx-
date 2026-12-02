@@ -43,6 +43,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     boolean won = false;
 
     boolean startScreen = true;
+    boolean fireflyOn = true;
 
     int cameraX = 0;
     //length of the game
@@ -79,6 +80,12 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         }catch(IOException e){
             e.printStackTrace();
         }
+        // Firefly blinking
+        Timer t = new Timer(500, e -> {
+            fireflyOn = !fireflyOn;
+            repaint();
+        });
+        t.start();
 
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
         setBackground(new Color(120, 200, 255));
@@ -272,6 +279,52 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         // Start screen
         if (startScreen) {
             g.drawImage(jungleBackground, 0, 0, WIDTH, HEIGHT, this);
+            // Golden fireflies
+            if (fireflyOn) {
+
+                g.setColor(new Color(255, 215, 100, 100));
+
+                g.fillOval(145, 195, 18, 18);
+                g.fillOval(245, 345, 18, 18);
+                g.fillOval(695, 175, 18, 18);
+                g.fillOval(795, 395, 18, 18);
+                g.fillOval(345, 145, 18, 18);
+                g.fillOval(545, 250, 18, 18);
+                g.fillOval(600, 420, 18, 18);
+                g.fillOval(100, 400, 18, 18);
+                g.fillOval(450, 380, 18, 18);
+                g.fillOval(850, 300, 18, 18);
+                g.fillOval(50, 50, 18, 18);
+                g.fillOval(300, 70, 18, 18);
+                g.fillOval(500, 45, 18, 18);
+                g.fillOval(750, 65, 18, 18);
+                g.fillOval(60, 530, 18, 18);
+                g.fillOval(280, 550, 18, 18);
+                g.fillOval(550, 535, 18, 18);
+                g.fillOval(750, 545, 18, 18);
+
+                // Bright centers
+                g.setColor(new Color(255, 245, 190));
+
+                g.fillOval(150, 200, 8, 8);
+                g.fillOval(250, 350, 8, 8);
+                g.fillOval(700, 180, 8, 8);
+                g.fillOval(800, 400, 8, 8);
+                g.fillOval(350, 150, 8, 8);
+                g.fillOval(550, 255, 8, 8);
+                g.fillOval(605, 425, 8, 8);
+                g.fillOval(105, 405, 8, 8);
+                g.fillOval(455, 385, 8, 8);
+                g.fillOval(855, 305, 8, 8);
+                g.fillOval(55, 55, 8, 8);
+                g.fillOval(305, 75, 8, 8);
+                g.fillOval(505, 50, 8, 8);
+                g.fillOval(755, 70, 8, 8);
+                g.fillOval(65, 535, 8, 8);
+                g.fillOval(285, 555, 8, 8);
+                g.fillOval(555, 540, 8, 8);
+                g.fillOval(755, 550, 8, 8);
+            }
             return;
         }
 
