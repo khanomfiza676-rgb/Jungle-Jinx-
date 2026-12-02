@@ -1,0 +1,419 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+
+public class PandaAdventure extends JPanel implements ActionListener, KeyListener {
+
+    // Game window
+    final int WIDTH = 900;
+    final int HEIGHT = 600;
+
+    Timer timer;
+
+    // Panda position and movement
+    int pandaX = 80;
+    int pandaY = 440;
+
+    int pandaWidth = 45;
+    int pandaHeight = 60;
+
+    double velocityY = 0;
+    double gravity = 0.6;
+
+    boolean left, right;
+    boolean onGround = false;
+
+    // Game status
+    int score = 0;
+    boolean gameOver = false;
+    boolean won = false;
+
+    int cameraX = 0;
+    final int WORLD_WIDTH = 1900;
+
+    // Platforms
+    ArrayList<Rectangle> platforms = new ArrayList<>();
+
+    // Coins
+    ArrayList<Rectangle> coins = new ArrayList<>();
+
+    // Obstacles
+    ArrayList<Rectangle> spikes = new ArrayList<>();
+
+    public PandaAdventure() {
+
+        setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        setBackground(new Color(120, 200, 255));
+
+        setFocusable(true);
+        addKeyListener(this);
+
+        // Ground platforms
+        platforms.add(new Rectangle(0, 520, 480, 80));
+        platforms.add(new Rectangle(580, 520, 370, 80));
+        platforms.add(new Rectangle(1080, 520, 370, 80));
+        platforms.add(new Rectangle(1550, 520, 350, 80));
+
+        // Floating platforms
+        platforms.add(new Rectangle(340, 420, 130, 20));
+        platforms.add(new Rectangle(700, 390, 140, 20));
+        platforms.add(new Rectangle(1160, 420, 130, 20));
+        platforms.add(new Rectangle(1510, 360, 140, 20));
+
+        // Coins
+        coins.add(new Rectangle(180, 455, 25, 25));
+        coins.add(new Rectangle(390, 365, 25, 25));
+        coins.add(new Rectangle(740, 335, 25, 25));
+        coins.add(new Rectangle(850, 465, 25, 25));
+        coins.add(new Rectangle(1200, 365, 25, 25));
+        coins.add(new Rectangle(1550, 305, 25, 25));
+        coins.add(new Rectangle(1700, 465, 25, 25));
+
+        // Spikes
+        spikes.add(new Rectangle(260, 490, 55, 30));
+        spikes.add(new Rectangle(800, 490, 55, 30));
+        spikes.add(new Rectangle(1300, 490, 55, 30));
+
+        timer = new Timer(16, this);
+        timer.start();
+    }
+
+    // Main game update
+    public void actionPerformed(ActionEvent e) {
+
+        if (!gameOver && !won) {
+            movePanda();
+            collectCoins();
+            checkGameStatus();
+        }
+
+        repaint();
+    }
+
+    // Panda movement and jumping
+    public void movePanda() {
+
+        if (left) {
+            pandaX -= 5;
+        }
+
+        if (right) {
+            pandaX += 5;
+        }
+
+        if (pandaX < 0) {
+            pandaX = 0;
+        }
+
+        // Gravity
+        int previousY = pandaY;
+
+        velocityY += gravity;
+        pandaY += (int) velocityY;
+
+        onGround = false;
+
+        Rectangle panda = new Rectangle(
+                pandaX + 5, pandaY, pandaWidth, pandaHeight
+        );
+
+        // Platform collision
+        for (Rectangle p : platforms) {
+
+            if (panda.intersects(p)
+                    && velocityY >= 0
+                    && previousY + pandaHeight <= p.y) {
+
+                pandaY = p.y - pandaHeight;
+                velocityY = 0;
+                onGround = true;
+            }
+        }
+
+        // Camera follows panda
+        cameraX = pandaX - WIDTH / 2;
+
+        if (cameraX < 0) {
+            cameraX = 0;
+        }
+
+        if (cameraX > WORLD_WIDTH - WIDTH) {
+            cameraX = WORLD_WIDTH - WIDTH;
+        }
+    }
+
+    // Collect coins
+    public void collectCoins() {
+
+        Rectangle panda = new Rectangle(
+                pandaX, pandaY, pandaWidth, pandaHeight
+        );
+
+        Iterator<Rectangle> iterator = coins.iterator();
+
+        while (iterator.hasNext()) {
+
+            Rectangle coin = iterator.next();
+
+            if (panda.intersects(coin)) {
+                score += 10;
+                iterator.remove();
+            }
+        }
+    }
+
+    // Check winning and losing
+    public void checkGameStatus() {
+
+        Rectangle panda = new Rectangle(
+                pandaX + 5, pandaY, 35, 58
+        );
+
+        for (Rectangle s : spikes) {
+
+            if (panda.intersects(s)) {
+                gameOver = true;
+            }
+        }
+
+        if (pandaY > HEIGHT + 100) {
+            gameOver = true;
+        }
+
+        if (pandaX > 1770) {
+            won = true;
+        }
+    }
+
+    // Draw everything
+    public void paintComponent(Graphics g) {
+
+        super.paintComponent(g);
+
+        Graphics2D g2 = (Graphics2D) g;
+
+        // Background
+        g2.setColor(new Color(120, 205, 255));
+        g2.fillRect(0, 0, WIDTH, HEIGHT);
+
+        // Sun
+        g2.setColor(Color.YELLOW);
+        g2.fillOval(750, 45, 75, 75);
+
+        // Clouds
+        g2.setColor(Color.WHITE);
+        g2.fillOval(100 - cameraX / 3, 90, 100, 45);
+        g2.fillOval(140 - cameraX / 3, 70, 100, 60);
+        g2.fillOval(550 - cameraX / 3, 120, 110, 45);
+
+        // Move camera
+        g2.translate(-cameraX, 0);
+
+        // Draw platforms
+        for (Rectangle p : platforms) {
+
+            g2.setColor(new Color(110, 70, 35));
+            g2.fillRect(p.x, p.y, p.width, p.height);
+
+            g2.setColor(new Color(65, 180, 65));
+            g2.fillRect(p.x, p.y, p.width, 15);
+        }
+
+        // Draw spikes
+        g2.setColor(Color.RED);
+
+        for (Rectangle s : spikes) {
+
+            for (int i = 0; i < s.width; i += 15) {
+
+                int[] xPoints = {
+                        s.x + i,
+                        s.x + i + 7,
+                        s.x + i + 15
+                };
+
+                int[] yPoints = {
+                        s.y + s.height,
+                        s.y,
+                        s.y + s.height
+                };
+
+                g2.fillPolygon(xPoints, yPoints, 3);
+            }
+        }
+
+        // Draw coins
+        for (Rectangle coin : coins) {
+
+            g2.setColor(Color.ORANGE);
+            g2.fillOval(coin.x, coin.y, 25, 25);
+
+            g2.setColor(Color.YELLOW);
+            g2.drawOval(coin.x + 4, coin.y + 4, 17, 17);
+        }
+
+        // Finish flag
+        g2.setColor(Color.BLACK);
+        g2.fillRect(1800, 400, 5, 120);
+
+        g2.setColor(Color.RED);
+        g2.fillRect(1805, 400, 55, 30);
+
+        // Draw panda
+        drawPanda(g2);
+
+        g2.translate(cameraX, 0);
+
+        // Score
+        g2.setColor(Color.BLACK);
+        g2.setFont(new Font("Arial", Font.BOLD, 23));
+        g2.drawString("Panda Adventure", 25, 35);
+        g2.drawString("Score: " + score, 700, 35);
+
+        // Game over screen
+        if (gameOver) {
+            showMessage(g2, "GAME OVER! Press R to Restart");
+        }
+
+        // Winning screen
+        if (won) {
+            showMessage(g2, "YOU WIN! Press R to Play Again");
+        }
+    }
+
+    // Draw cartoon panda using shapes
+    public void drawPanda(Graphics2D g2) {
+
+        // Body
+        g2.setColor(Color.BLACK);
+        g2.fillOval(pandaX + 5, pandaY + 25, 40, 35);
+
+        // Face
+        g2.setColor(Color.WHITE);
+        g2.fillOval(pandaX + 3, pandaY, 42, 40);
+
+        // Ears
+        g2.setColor(Color.BLACK);
+        g2.fillOval(pandaX + 2, pandaY - 5, 16, 18);
+        g2.fillOval(pandaX + 30, pandaY - 5, 16, 18);
+
+        // Eye patches
+        g2.fillOval(pandaX + 8, pandaY + 12, 12, 14);
+        g2.fillOval(pandaX + 27, pandaY + 12, 12, 14);
+
+        // Eyes
+        g2.setColor(Color.WHITE);
+        g2.fillOval(pandaX + 12, pandaY + 16, 5, 5);
+        g2.fillOval(pandaX + 30, pandaY + 16, 5, 5);
+
+        // Nose
+        g2.setColor(Color.BLACK);
+        g2.fillOval(pandaX + 21, pandaY + 24, 7, 5);
+
+        // Red scarf
+        g2.setColor(Color.RED);
+        g2.fillRect(pandaX + 5, pandaY + 36, 38, 7);
+    }
+
+    // Display messages
+    public void showMessage(Graphics2D g2, String message) {
+
+        g2.setColor(new Color(0, 0, 0, 180));
+        g2.fillRect(150, 230, 600, 110);
+
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font("Arial", Font.BOLD, 25));
+
+        g2.drawString(message, 185, 290);
+    }
+
+    // Keyboard controls
+    public void keyPressed(KeyEvent e) {
+
+        int key = e.getKeyCode();
+
+        if (key == KeyEvent.VK_LEFT || key == KeyEvent.VK_A) {
+            left = true;
+        }
+
+        if (key == KeyEvent.VK_RIGHT || key == KeyEvent.VK_D) {
+            right = true;
+        }
+
+        if ((key == KeyEvent.VK_SPACE
+                || key == KeyEvent.VK_UP
+                || key == KeyEvent.VK_W) && onGround) {
+
+            velocityY = -13;
+            onGround = false;
+        }
+
+        if (key == KeyEvent.VK_R && (gameOver || won)) {
+            restartGame();
+        }
+    }
+
+    public void keyReleased(KeyEvent e) {
+
+        int key = e.getKeyCode();
+
+        if (key == KeyEvent.VK_LEFT || key == KeyEvent.VK_A) {
+            left = false;
+        }
+
+        if (key == KeyEvent.VK_RIGHT || key == KeyEvent.VK_D) {
+            right = false;
+        }
+    }
+
+    public void keyTyped(KeyEvent e) {
+    }
+
+    // Restart game
+    public void restartGame() {
+
+        pandaX = 80;
+        pandaY = 440;
+
+        velocityY = 0;
+
+        score = 0;
+        cameraX = 0;
+
+        gameOver = false;
+        won = false;
+
+        coins.clear();
+
+        coins.add(new Rectangle(180, 455, 25, 25));
+        coins.add(new Rectangle(390, 365, 25, 25));
+        coins.add(new Rectangle(740, 335, 25, 25));
+        coins.add(new Rectangle(850, 465, 25, 25));
+        coins.add(new Rectangle(1200, 365, 25, 25));
+        coins.add(new Rectangle(1550, 305, 25, 25));
+        coins.add(new Rectangle(1700, 465, 25, 25));
+
+        left = false;
+        right = false;
+    }
+
+    // Main method
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Panda's Adventure");
+
+        PandaAdventure game = new PandaAdventure();
+
+        frame.add(game);
+        frame.pack();
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null);
+        frame.setResizable(false);
+        frame.setVisible(true);
+
+        game.requestFocusInWindow();
+    }
+}
