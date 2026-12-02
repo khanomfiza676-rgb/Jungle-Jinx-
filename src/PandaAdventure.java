@@ -20,6 +20,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
     //backgrounds
     Image jungleBackground;
+    Image mainBackground;
 
     //panda images
     Image pandaIdle;
@@ -72,6 +73,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
             pandaFall = ImageIO.read(
                     getClass().getResource("/images/panda_fall.png"));
+            mainBackground = ImageIO.read(
+                    getClass().getResource("/images/main_bg.png"));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -141,7 +144,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         coins.add(new Rectangle(1550, 305, 25, 25));
         coins.add(new Rectangle(1700, 465, 25, 25));
 
-        // Spikes
+        // Noemal Spikes
         spikes.add(new Rectangle(260, 490, 55, 30));
         spikes.add(new Rectangle(800, 490, 55, 30));
         spikes.add(new Rectangle(1300, 490, 55, 30));
@@ -154,7 +157,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     // Main game update
     public void actionPerformed(ActionEvent e) {
 
-        if (!gameOver && !won) {
+        if (!gameOver && !won && !startScreen) {
             movePanda();
             collectCoins();
             checkGameStatus();
@@ -274,19 +277,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
             Graphics2D g2 = (Graphics2D) g;
 
-        // Background
-        g2.setColor(new Color(120, 205, 255));
-        g2.fillRect(0, 0, WIDTH, HEIGHT);
-
-        // Sun
-        g2.setColor(Color.YELLOW);
-        g2.fillOval(750, 45, 75, 75);
-
-        // Clouds
-        g2.setColor(Color.WHITE);
-        g2.fillOval(100 - cameraX / 3, 90, 100, 45);
-        g2.fillOval(140 - cameraX / 3, 70, 100, 60);
-        g2.fillOval(550 - cameraX / 3, 120, 110, 45);
+        // Main Background
+        g2.drawImage(mainBackground,0,0,WIDTH,HEIGHT,this);
 
         // Move camera
         g2.translate(-cameraX, 0);
@@ -347,7 +339,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         g2.translate(cameraX, 0);
 
         // Score
-        g2.setColor(Color.BLACK);
+        g2.setColor(Color.WHITE);
         g2.setFont(new Font("Arial", Font.BOLD, 23));
         g2.drawString("Jungle Jinx", 25, 35);
         g2.drawString("Score: " + score, 735, 35);
