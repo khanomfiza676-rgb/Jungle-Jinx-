@@ -123,13 +123,14 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         platforms.add(new Rectangle(1550, 520, 350, 80));
 
         //Extended ground
-        platforms.add(new Rectangle(100,520,600,80));
+        platforms.add(new Rectangle(1900,520,600,80));
 
         // Floating platforms
         platforms.add(new Rectangle(340, 420, 130, 20));
         platforms.add(new Rectangle(700, 390, 140, 20));
         platforms.add(new Rectangle(1160, 420, 130, 20));
         platforms.add(new Rectangle(1510, 360, 140, 20));
+        platforms.add(new Rectangle(1950, 420, 140, 20));
 
         // Coins
         coins.add(new Rectangle(180, 455, 25, 25));
@@ -335,10 +336,10 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         // Finish flag
         g2.setColor(Color.BLACK);
-        g2.fillRect(1800, 400, 5, 120);
+        g2.fillRect(2400, 400, 5, 120);
 
         g2.setColor(Color.RED);
-        g2.fillRect(1805, 400, 55, 30);
+        g2.fillRect(2405, 400, 55, 30);
 
         // Draw panda
         drawPanda(g2);
