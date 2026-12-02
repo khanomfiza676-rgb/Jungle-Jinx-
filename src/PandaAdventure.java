@@ -16,13 +16,19 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
     // Panda position and movement
     int pandaX = 80;
-    int pandaY = 440;
+    int pandaY = 420;
 
     //backgrounds
     Image jungleBackground;
 
-    int pandaWidth = 45;
-    int pandaHeight = 60;
+    //panda images
+    Image pandaIdle;
+    Image pandaRun;
+    Image pandaJump;
+    Image pandaFall;
+
+    int pandaWidth = 85;
+    int pandaHeight = 100;
 
     double velocityY = 0;
     double gravity = 0.6;
@@ -38,7 +44,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     boolean startScreen = true;
 
     int cameraX = 0;
-    final int WORLD_WIDTH = 1900;
+    //length of the game
+    final int WORLD_WIDTH = 2500;
 
     // Platforms
     ArrayList<Rectangle> platforms = new ArrayList<>();
@@ -54,6 +61,18 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         try{
             jungleBackground = ImageIO.read(
                     getClass().getResource("/images/home.png"));
+            pandaIdle = ImageIO.read(
+                    getClass().getResource("/images/panda_idle.png"));
+
+            pandaRun = ImageIO.read(
+                    getClass().getResource("/images/panda_run.png"));
+
+            pandaJump = ImageIO.read(
+                    getClass().getResource("/images/panda_jump.png"));
+
+            pandaFall = ImageIO.read(
+                    getClass().getResource("/images/panda_fall.png"));
+
         }catch(IOException e){
             e.printStackTrace();
         }
@@ -102,6 +121,9 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         platforms.add(new Rectangle(580, 520, 370, 80));
         platforms.add(new Rectangle(1080, 520, 370, 80));
         platforms.add(new Rectangle(1550, 520, 350, 80));
+
+        //Extended ground
+        platforms.add(new Rectangle(100,520,600,80));
 
         // Floating platforms
         platforms.add(new Rectangle(340, 420, 130, 20));
@@ -168,13 +190,15 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         );
 
         // Platform collision
-        for (Rectangle p : platforms) {
+        for (Rectangle platform : platforms) {
 
-            if (panda.intersects(p)
+            if (pandaX + pandaWidth / 2 < platform.x + platform.width + 15
+                    && pandaX + pandaWidth / 2 > platform.x - 15
                     && velocityY >= 0
-                    && previousY + pandaHeight <= p.y) {
+                    && previousY + pandaHeight <= platform.y
+                    && pandaY + pandaHeight >= platform.y) {
 
-                pandaY = p.y - pandaHeight;
+                pandaY = platform.y - pandaHeight;
                 velocityY = 0;
                 onGround = true;
             }
@@ -216,7 +240,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     public void checkGameStatus() {
 
         Rectangle panda = new Rectangle(
-                pandaX + 5, pandaY, 35, 58
+                pandaX + 12, pandaY+15, 46, 65
         );
 
         for (Rectangle s : spikes) {
@@ -230,7 +254,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             gameOver = true;
         }
 
-        if (pandaX > 1770) {
+        //Finish line
+        if (pandaX > 2350) {
             won = true;
         }
     }
@@ -323,8 +348,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         // Score
         g2.setColor(Color.BLACK);
         g2.setFont(new Font("Arial", Font.BOLD, 23));
-        g2.drawString("Panda Adventure", 25, 35);
-        g2.drawString("Score: " + score, 700, 35);
+        g2.drawString("Jungle Jinx", 25, 35);
+        g2.drawString("Score: " + score, 735, 35);
 
         // Game over screen
         if (gameOver) {
@@ -337,38 +362,29 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         }
     }
 
-    // Draw cartoon panda using shapes
+    // Draw panda's reactions
     public void drawPanda(Graphics2D g2) {
+        Image currentPanda;
 
-        // Body
-        g2.setColor(Color.BLACK);
-        g2.fillOval(pandaX + 5, pandaY + 25, 40, 35);
+        if (velocityY < 0) {
+            currentPanda = pandaJump;
+        }
 
-        // Face
-        g2.setColor(Color.WHITE);
-        g2.fillOval(pandaX + 3, pandaY, 42, 40);
+        else if (!onGround && velocityY > 0) {
+            currentPanda = pandaFall;
+        }
 
-        // Ears
-        g2.setColor(Color.BLACK);
-        g2.fillOval(pandaX + 2, pandaY - 5, 16, 18);
-        g2.fillOval(pandaX + 30, pandaY - 5, 16, 18);
+        else if (left || right) {
+            currentPanda = pandaRun;
+        }
 
-        // Eye patches
-        g2.fillOval(pandaX + 8, pandaY + 12, 12, 14);
-        g2.fillOval(pandaX + 27, pandaY + 12, 12, 14);
+        else {
+            currentPanda = pandaIdle;
+        }
 
-        // Eyes
-        g2.setColor(Color.WHITE);
-        g2.fillOval(pandaX + 12, pandaY + 16, 5, 5);
-        g2.fillOval(pandaX + 30, pandaY + 16, 5, 5);
-
-        // Nose
-        g2.setColor(Color.BLACK);
-        g2.fillOval(pandaX + 21, pandaY + 24, 7, 5);
-
-        // Red scarf
-        g2.setColor(Color.RED);
-        g2.fillRect(pandaX + 5, pandaY + 36, 38, 7);
+        if (currentPanda != null) {
+            g2.drawImage(currentPanda, pandaX - 7, pandaY, 85, 100, this);
+        }
     }
 
     // Display messages
@@ -429,7 +445,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     public void restartGame() {
 
         pandaX = 80;
-        pandaY = 440;
+        pandaY = 420;
 
         velocityY = 0;
 
