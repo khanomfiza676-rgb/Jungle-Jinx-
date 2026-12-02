@@ -3,6 +3,8 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.Iterator;
+import javax.imageio.ImageIO;
+import java.io.IOException;
 
 public class PandaAdventure extends JPanel implements ActionListener, KeyListener {
 
@@ -15,6 +17,9 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     // Panda position and movement
     int pandaX = 80;
     int pandaY = 440;
+
+    //backgrounds
+    Image jungleBackground;
 
     int pandaWidth = 45;
     int pandaHeight = 60;
@@ -30,6 +35,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     boolean gameOver = false;
     boolean won = false;
 
+    boolean startScreen = true;
+
     int cameraX = 0;
     final int WORLD_WIDTH = 1900;
 
@@ -43,6 +50,46 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     ArrayList<Rectangle> spikes = new ArrayList<>();
 
     public PandaAdventure() {
+
+        try{
+            jungleBackground = ImageIO.read(
+                    getClass().getResource("/images/home.png"));
+        }catch(IOException e){
+            e.printStackTrace();
+        }
+
+        setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        setBackground(new Color(120, 200, 255));
+
+        setFocusable(true);
+        addKeyListener(this);
+
+        // Start button
+        JButton startButton = new JButton("START");
+
+        startButton.setFont(new Font("Garamond", Font.BOLD, 20));
+        startButton.setBackground(new Color(120, 72, 35));
+        startButton.setForeground(Color.WHITE);
+
+        startButton.setOpaque(true);
+        startButton.setContentAreaFilled(true);
+        startButton.setFocusPainted(false);
+
+        startButton.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(230, 180, 100), 3
+                )
+        );
+        startButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        startButton.setBounds(360, 510, 200, 45);
+
+        startButton.addActionListener(e -> {
+            startScreen = false;
+            startButton.setVisible(false);
+            requestFocusInWindow();
+        });
+        setLayout(null);
+        add(startButton);
 
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
         setBackground(new Color(120, 200, 255));
@@ -78,6 +125,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         timer = new Timer(16, this);
         timer.start();
+
     }
 
     // Main game update
@@ -192,7 +240,13 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         super.paintComponent(g);
 
-        Graphics2D g2 = (Graphics2D) g;
+        // Start screen
+        if (startScreen) {
+            g.drawImage(jungleBackground, 0, 0, WIDTH, HEIGHT, this);
+            return;
+        }
+
+            Graphics2D g2 = (Graphics2D) g;
 
         // Background
         g2.setColor(new Color(120, 205, 255));
@@ -402,7 +456,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     // Main method
     public static void main(String[] args) {
 
-        JFrame frame = new JFrame("Panda's Adventure");
+        JFrame frame = new JFrame("Jungle Jinx");
 
         PandaAdventure game = new PandaAdventure();
 
