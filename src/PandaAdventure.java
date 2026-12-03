@@ -58,6 +58,14 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
     // Obstacles
     ArrayList<Rectangle> spikes = new ArrayList<>();
+    // Three surprise spikes
+    Rectangle surpriseSpike1 = new Rectangle(1110, 490, 55, 30);
+    Rectangle surpriseSpike2 = new Rectangle(2220, 490, 55, 30);
+    Rectangle surpriseSpike3 = new Rectangle(1850, 490, 55, 30);
+
+    boolean surpriseSpike1Added = false;
+    boolean surpriseSpike2Added = false;
+    boolean surpriseSpike3Added = false;
 
     public PandaAdventure() {
 
@@ -194,6 +202,23 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         if (!gameOver && !won && !startScreen) {
             movePanda();
+            // First surprise spike
+            if (pandaX > 1030 && !surpriseSpike1Added) {
+                spikes.add(surpriseSpike1);
+                surpriseSpike1Added = true;
+            }
+
+            // Second surprise spike near finish
+            if (pandaX > 2100 && !surpriseSpike2Added) {
+                spikes.add(surpriseSpike2);
+                surpriseSpike2Added = true;
+            }
+
+            // Third surprise spike
+            if (pandaX > 1820 && !surpriseSpike3Added) {
+                spikes.add(surpriseSpike3);
+                surpriseSpike3Added = true;
+            }
             collectCoins();
             checkGameStatus();
         }
@@ -549,6 +574,15 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         gameOver = false;
         won = false;
+
+        // Remove surprise spikes
+        spikes.remove(surpriseSpike1);
+        spikes.remove(surpriseSpike2);
+        spikes.remove(surpriseSpike3);
+
+        surpriseSpike1Added = false;
+        surpriseSpike2Added = false;
+        surpriseSpike3Added = false;
 
         coins.clear();
 
