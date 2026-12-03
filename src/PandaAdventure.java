@@ -27,6 +27,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     Image pandaRun;
     Image pandaJump;
     Image pandaFall;
+    Image victoryBackground;
 
     int pandaWidth = 85;
     int pandaHeight = 100;
@@ -76,6 +77,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
                     getClass().getResource("/images/panda_fall.png"));
             mainBackground = ImageIO.read(
                     getClass().getResource("/images/main_bg.png"));
+            victoryBackground = ImageIO.read(
+                    getClass().getResource("/images/victory.png"));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -125,6 +128,31 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         setFocusable(true);
         addKeyListener(this);
+
+        // Victory button clicks
+        addMouseListener(new MouseAdapter() {
+
+            public void mouseClicked(MouseEvent e) {
+
+                int x = e.getX();
+                int y = e.getY();
+
+                if (won) {
+
+                    // Play Again
+                    if (x >= 200 && x <= 380 && y >= 510 && y <= 565) {
+                        restartGame();
+                        requestFocusInWindow();
+                    }
+
+                    // Exit
+                    else if (x >= 520 && x <= 700 && y >= 510 && y <= 565) {
+                        System.exit(0);
+                    }
+                }
+            }
+        });
+
 
         // Ground platforms
         platforms.add(new Rectangle(0, 520, 480, 80));
@@ -328,6 +356,27 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             return;
         }
 
+        // Victory screen
+        if (won) {
+            g.drawImage(victoryBackground, 0, 0, WIDTH, HEIGHT, this);
+
+            // Play Again button
+            g.setColor(new Color(110, 75, 40));
+            g.fillRoundRect(200, 510, 180, 55, 20, 20);
+
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.drawString("PLAY AGAIN", 225, 545);
+
+            // Exit button
+            g.setColor(new Color(110, 75, 40));
+            g.fillRoundRect(520, 510, 180, 55, 20, 20);
+
+            g.setColor(Color.WHITE);
+            g.drawString("EXIT GAME", 560, 545);
+
+            return;
+        }
             Graphics2D g2 = (Graphics2D) g;
 
         // Main Background
