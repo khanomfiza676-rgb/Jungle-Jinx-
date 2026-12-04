@@ -21,6 +21,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     //backgrounds
     Image jungleBackground;
     Image mainBackground;
+    Image mushroom;
 
     //panda images
     Image pandaIdle;
@@ -50,14 +51,17 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     // Confetti
     int[] confettiX = new int[30];
     int[] confettiY = new int[30];
+
     //length of the game
     final int WORLD_WIDTH = 2500;
+
+    //Mushroom
+    ArrayList<Rectangle> coins = new ArrayList<>();
 
     // Platforms
     ArrayList<Rectangle> platforms = new ArrayList<>();
 
-    // Coins
-    ArrayList<Rectangle> coins = new ArrayList<>();
+
 
     // Obstacles
     ArrayList<Rectangle> spikes = new ArrayList<>();
@@ -90,6 +94,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
                     getClass().getResource("/images/main_bg.png"));
             victoryBackground = ImageIO.read(
                     getClass().getResource("/images/victory.png"));
+            mushroom = ImageIO.read(
+                    getClass().getResource("/images/mushroom.png"));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -187,7 +193,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         platforms.add(new Rectangle(1510, 360, 140, 20));
         platforms.add(new Rectangle(1950, 420, 140, 20));
 
-        // Coins
+        // Mushrooms
         coins.add(new Rectangle(180, 455, 25, 25));
         coins.add(new Rectangle(390, 365, 25, 25));
         coins.add(new Rectangle(740, 335, 25, 25));
@@ -289,7 +295,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         }
     }
 
-    // Collect coins
+    // Collect mushrooms
     public void collectCoins() {
 
         Rectangle panda = new Rectangle(
@@ -474,14 +480,9 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             }
         }
 
-        // Draw coins
+        // Mushroom collectibles
         for (Rectangle coin : coins) {
-
-            g2.setColor(Color.ORANGE);
-            g2.fillOval(coin.x, coin.y, 25, 25);
-
-            g2.setColor(Color.YELLOW);
-            g2.drawOval(coin.x + 4, coin.y + 4, 17, 17);
+            g2.drawImage(mushroom,coin.x,coin.y,35,40,this);
         }
 
         // Finish flag
@@ -614,6 +615,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         surpriseSpike1Added = false;
         surpriseSpike2Added = false;
         surpriseSpike3Added = false;
+
+        //Restore mushrooms
 
         coins.clear();
 
