@@ -47,6 +47,9 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     boolean fireflyOn = true;
 
     int cameraX = 0;
+    // Confetti
+    int[] confettiX = new int[30];
+    int[] confettiY = new int[30];
     //length of the game
     final int WORLD_WIDTH = 2500;
 
@@ -96,6 +99,12 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             fireflyOn = !fireflyOn;
             repaint();
         });
+        // Confetti positions
+        for (int i = 0; i < 30; i++) {
+            confettiX[i] = (int) (Math.random() * WIDTH);
+            confettiY[i] = (int) (Math.random() * HEIGHT);
+        }
+
         t.start();
 
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
@@ -384,6 +393,28 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         // Victory screen
         if (won) {
             g.drawImage(victoryBackground, 0, 0, WIDTH, HEIGHT, this);
+            // Confetti animation
+            Color[] colors = {
+                    Color.RED,
+                    Color.BLUE,
+                    Color.YELLOW,
+                    Color.GREEN,
+                    Color.ORANGE
+            };
+
+            for (int i = 0; i < 30; i++) {
+
+                g.setColor(colors[i % 5]);
+
+                g.fillRect(confettiX[i], confettiY[i], 6, 8);
+
+                confettiY[i] += 3;
+
+                if (confettiY[i] > HEIGHT) {
+                    confettiY[i] = 0;
+                    confettiX[i] = (int) (Math.random() * WIDTH);
+                }
+            }
 
             // Play Again button
             g.setColor(new Color(110, 75, 40));
