@@ -22,6 +22,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     Image jungleBackground;
     Image mainBackground;
     Image mushroom;
+    Image exit;
 
     //panda images
     Image pandaIdle;
@@ -96,6 +97,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
                     getClass().getResource("/images/victory.png"));
             mushroom = ImageIO.read(
                     getClass().getResource("/images/mushroom.png"));
+            exit = ImageIO.read(
+                    getClass().getResource("/images/exit.png"));
 
         }catch(IOException e){
             e.printStackTrace();
@@ -485,12 +488,9 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             g2.drawImage(mushroom,coin.x,coin.y,35,40,this);
         }
 
-        // Finish flag
-        g2.setColor(Color.BLACK);
-        g2.fillRect(2400, 400, 5, 120);
 
-        g2.setColor(Color.RED);
-        g2.fillRect(2405, 400, 55, 30);
+        // Finish door
+        g2.drawImage(exit, 2320, 370, 140, 160, this);
 
         // Draw panda
         drawPanda(g2);
