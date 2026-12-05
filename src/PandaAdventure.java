@@ -322,23 +322,41 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     public void checkGameStatus() {
 
         Rectangle panda = new Rectangle(
-                pandaX + 12, pandaY+15, 46, 65
+                pandaX + 12, pandaY + 15, 46, 65
         );
 
         for (Rectangle s : spikes) {
 
-            if (panda.intersects(s)) {
+            for (int i = 0; i < s.width; i += 15) {
+
+                int[] xPoints = {
+                        s.x + i,
+                        s.x + i + 7,
+                        s.x + i + 15
+                };
+
+                int[] yPoints = {
+                        s.y + s.height,
+                        s.y,
+                        s.y + s.height
+                };
+
+                Polygon spike = new Polygon(xPoints, yPoints, 3);
+
+                if (spike.intersects(panda)) {
+                    gameOver = true;
+                    break;
+                }
+            }
+
+            if (pandaY > HEIGHT + 100) {
                 gameOver = true;
             }
-        }
 
-        if (pandaY > HEIGHT + 100) {
-            gameOver = true;
-        }
-
-        //Finish line
-        if (pandaX > 2350) {
-            won = true;
+            //Finish line
+            if (pandaX > 2350) {
+                won = true;
+            }
         }
     }
 
