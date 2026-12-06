@@ -158,11 +158,12 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         );
         startButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         startButton.setBounds(360, 510, 200, 45);
-
         startButton.addActionListener(e -> {
             startScreen = false;
             startButton.setVisible(false);
             requestFocusInWindow();
+            Toolkit.getDefaultToolkit().sync();
+            playSound("button.wav");
         });
         setLayout(null);
         add(startButton);
@@ -187,11 +188,13 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
                     if (x >= 200 && x <= 380 && y >= 510 && y <= 565) {
                         restartGame();
                         requestFocusInWindow();
+                        playSound("button.wav");
                     }
 
                     // Exit
                     else if (x >= 520 && x <= 700 && y >= 510 && y <= 565) {
                         System.exit(0);
+                        playSound("button.wav");
                     }
                 }
             }
@@ -557,10 +560,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     // Draw panda's reactions
     public void drawPanda(Graphics2D g2) {
         Image currentPanda;
-
         if (velocityY < 0) {
             currentPanda = pandaJump;
-            playSound("jump.wav");
         }
 
         else if (!onGround && velocityY > 0) {
@@ -611,6 +612,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
             velocityY = -15;
             onGround = false;
+            playSound("jumping.wav");
         }
 
         if (key == KeyEvent.VK_R && (gameOver || won)) {
