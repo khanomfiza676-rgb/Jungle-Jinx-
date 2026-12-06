@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import javax.imageio.ImageIO;
 import java.io.IOException;
+import javax.sound.sampled.*;
 
 public class PandaAdventure extends JPanel implements ActionListener, KeyListener {
 
@@ -44,6 +45,23 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     int score = 0;
     boolean gameOver = false;
     boolean won = false;
+
+    // Play sound
+    public void playSound(String filename) {
+
+        try {
+            AudioInputStream audio =
+                    AudioSystem.getAudioInputStream(
+                            getClass().getResource("/sounds/" + filename));
+
+            Clip clip = AudioSystem.getClip();
+            clip.open(audio);
+            clip.start();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     boolean startScreen = true;
     boolean fireflyOn = true;
@@ -314,6 +332,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             if (panda.intersects(coin)) {
                 score += 10;
                 iterator.remove();
+                playSound("mushroom.wav");
             }
         }
     }
@@ -345,17 +364,20 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
                 if (spike.intersects(panda)) {
                     gameOver = true;
+                    playSound("spike.wav");
                     break;
                 }
             }
 
             if (pandaY > HEIGHT + 100) {
                 gameOver = true;
+                playSound("fall.wav");
             }
 
             //Finish line
             if (pandaX > 2350) {
                 won = true;
+                playSound("victory.wav");
             }
         }
     }
@@ -538,6 +560,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
         if (velocityY < 0) {
             currentPanda = pandaJump;
+            playSound("jump.wav");
         }
 
         else if (!onGround && velocityY > 0) {
@@ -586,7 +609,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
                 || key == KeyEvent.VK_UP
                 || key == KeyEvent.VK_W) && onGround) {
 
-            velocityY = -13;
+            velocityY = -15;
             onGround = false;
         }
 
