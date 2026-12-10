@@ -45,6 +45,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     int score = 0;
     boolean gameOver = false;
     boolean won = false;
+    Clip backgroundMusic;
 
     // Play sound
     public void playSound(String filename) {
@@ -57,6 +58,22 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             Clip clip = AudioSystem.getClip();
             clip.open(audio);
             clip.start();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Background music
+    public void playBackgroundMusic() {
+        try {
+            AudioInputStream audio =
+                    AudioSystem.getAudioInputStream(
+                            getClass().getResource("/sounds/background.wav"));
+
+            backgroundMusic = AudioSystem.getClip();
+            backgroundMusic.open(audio);
+            backgroundMusic.loop(Clip.LOOP_CONTINUOUSLY);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -159,11 +176,13 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         startButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         startButton.setBounds(360, 510, 200, 45);
         startButton.addActionListener(e -> {
+            playSound("button.wav");
             startScreen = false;
+            playBackgroundMusic();
             startButton.setVisible(false);
             requestFocusInWindow();
-            Toolkit.getDefaultToolkit().sync();
-            playSound("button.wav");
+            repaint();
+
         });
         setLayout(null);
         add(startButton);
@@ -193,8 +212,8 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
 
                     // Exit
                     else if (x >= 520 && x <= 700 && y >= 510 && y <= 565) {
-                        System.exit(0);
                         playSound("button.wav");
+                        System.exit(0);
                     }
                 }
             }
