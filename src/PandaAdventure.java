@@ -46,6 +46,7 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
     boolean gameOver = false;
     boolean won = false;
     Clip backgroundMusic;
+    Clip homeBackgroundMusic;
 
     // Play sound
     public void playSound(String filename) {
@@ -74,6 +75,21 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
             backgroundMusic = AudioSystem.getClip();
             backgroundMusic.open(audio);
             backgroundMusic.loop(Clip.LOOP_CONTINUOUSLY);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    // Home screen's background music
+    public void playHomeBackgroundMusic() {
+        try {
+            AudioInputStream audio =
+                    AudioSystem.getAudioInputStream(
+                            getClass().getResource("/sounds/home.wav"));
+
+            homeBackgroundMusic = AudioSystem.getClip();
+            homeBackgroundMusic.open(audio);
+            homeBackgroundMusic.loop(Clip.LOOP_CONTINUOUSLY);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -138,6 +154,9 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         }catch(IOException e){
             e.printStackTrace();
         }
+
+        playHomeBackgroundMusic();
+
         // Firefly blinking
         Timer t = new Timer(500, e -> {
             fireflyOn = !fireflyOn;
@@ -178,6 +197,11 @@ public class PandaAdventure extends JPanel implements ActionListener, KeyListene
         startButton.addActionListener(e -> {
             playSound("button.wav");
             startScreen = false;
+            //stop home screen music
+            if (homeBackgroundMusic != null) {
+                homeBackgroundMusic.stop();
+                homeBackgroundMusic.close();
+            }
             playBackgroundMusic();
             startButton.setVisible(false);
             requestFocusInWindow();
